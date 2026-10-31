@@ -150,6 +150,13 @@ class Zoho_Flow_Gravity_Forms extends Zoho_Flow_Service{
         }
         return false;
     }
+
+    private function safe_maybe_unserialize( $value ){
+        if ( is_string( $value ) && is_serialized( $value ) ) {
+            return unserialize( trim( $value ), array( 'allowed_classes' => false ) );
+        }
+        return $value;
+    }
     
     private function get_entry_details( $entry_id ){
         if( isset( $entry_id ) && is_numeric( $entry_id ) ){
@@ -159,11 +166,11 @@ class Zoho_Flow_Gravity_Forms extends Zoho_Flow_Service{
             if( !is_wp_error( $entry_details ) ){
                 foreach ( $entry_details as $key => $value ){ //For Backward compatibility, numeric keys are not removed.
                     if( is_float( $key ) ){
-                        $entry_details[$key] = maybe_unserialize( $value, true );
+                        $entry_details[$key] = $this->safe_maybe_unserialize( $value );
                         $entry_details['input_'.$key] = $entry_details[$key];
                     }
                     elseif( is_numeric( $key ) ){
-                        $entry_details[$key] = maybe_unserialize( $value, true );
+                        $entry_details[$key] = $this->safe_maybe_unserialize( $value );
                         $entry_details['input_'. preg_replace('/\./', '_', $key)] = $entry_details[$key];
                     }
                 }

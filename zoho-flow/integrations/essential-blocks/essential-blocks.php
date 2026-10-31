@@ -17,6 +17,13 @@ class Zoho_Flow_Essential_Blocks extends Zoho_Flow_Service{
     public static $supported_events = array(
         "form_entry_submitted",
     );
+
+    private function safe_maybe_unserialize( $value ){
+        if ( is_string( $value ) && is_serialized( $value ) ) {
+            return unserialize( trim( $value ), array( 'allowed_classes' => false ) );
+        }
+        return $value;
+    }
     
     /**
      * List forms
@@ -98,7 +105,7 @@ class Zoho_Flow_Essential_Blocks extends Zoho_Flow_Service{
             
             if( !empty( $result ) ){
                 
-                $result['fields'] = maybe_unserialize( $result['fields'], true );
+                $result['fields'] = $this->safe_maybe_unserialize( $result['fields'] );
                 return $result;
                 
             }

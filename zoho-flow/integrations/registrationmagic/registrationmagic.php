@@ -22,6 +22,13 @@ class Zoho_Flow_RegistrationMagic extends Zoho_Flow_Service{
         "user_deactivated",
         "user_signon"
     );
+
+    private function safe_maybe_unserialize( $value ){
+        if ( is_string( $value ) && is_serialized( $value ) ) {
+            return unserialize( trim( $value ), array( 'allowed_classes' => false ) );
+        }
+        return $value;
+    }
     
     /**
      * List forms
@@ -59,8 +66,8 @@ class Zoho_Flow_RegistrationMagic extends Zoho_Flow_Service{
             );
         foreach ($results as $index => $row ){
             unset( $results[$index]['form_options'] );
-            $results[$index]['form_user_role'] = maybe_unserialize( $results[$index]['form_user_role'] );
-            $results[$index]['published_pages'] = maybe_unserialize( $results[$index]['published_pages'] );
+            $results[$index]['form_user_role'] = $this->safe_maybe_unserialize( $results[$index]['form_user_role'] );
+            $results[$index]['published_pages'] = $this->safe_maybe_unserialize( $results[$index]['published_pages'] );
         }
         return rest_ensure_response( $results );
     }
@@ -89,7 +96,7 @@ class Zoho_Flow_RegistrationMagic extends Zoho_Flow_Service{
                     );
             foreach ($results as $index => $row ){
                 unset( $results[$index]['field_options'] );
-                $results[$index]['field_value'] = maybe_unserialize( $results[$index]['field_value'] );
+                $results[$index]['field_value'] = $this->safe_maybe_unserialize( $results[$index]['field_value'] );
             }
             return rest_ensure_response( $results );
         }

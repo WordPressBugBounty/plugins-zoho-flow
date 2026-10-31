@@ -35,7 +35,11 @@ class Zoho_Flow_NinjaTables extends Zoho_Flow_Service{
         $table_array[$key] = $value;
       }
       foreach ($table_meta as $key => $value) {
-        $table_array[$key] = maybe_unserialize($value[0]);
+        $meta_value = $value[0];
+        if ( is_string( $meta_value ) && is_serialized( $meta_value ) ) {
+          $meta_value = unserialize( trim( $meta_value ), array( 'allowed_classes' => false ) );
+        }
+        $table_array[$key] = $meta_value;
       }
       return rest_ensure_response($table_array);
     }

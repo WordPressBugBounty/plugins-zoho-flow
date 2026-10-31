@@ -4,7 +4,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * class used for APIs and Webhooks
  *
  * @since zohoflow          2.10.0
  * @since wp-user-manager   2.9.11
@@ -106,7 +105,10 @@ class Zoho_Flow_WP_User_Manager extends Zoho_Flow_Service{
                         ), 'ARRAY_A'
                             );
             if( !empty( $results ) ){
-                $fields = maybe_unserialize( $results[0]['meta_value']);
+                $fields = $results[0]['meta_value'];
+                if ( is_string( $fields ) && is_serialized( $fields ) ) {
+                    $fields = unserialize( trim( $fields ), array( 'allowed_classes' => false ) );
+                }
 
                 $fields = array_map( 'absint', (array) $fields );
                 $fields = array_values( array_filter( $fields ) );

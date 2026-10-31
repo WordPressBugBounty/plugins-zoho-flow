@@ -22,6 +22,13 @@ class Zoho_Flow_Bookit extends Zoho_Flow_Service{
         "appointment_status_changed",
         "customer_created_or_updated"
     );
+
+    private function safe_maybe_unserialize( $value ){
+        if ( is_string( $value ) && is_serialized( $value ) ) {
+            return unserialize( trim( $value ), array( 'allowed_classes' => false ) );
+        }
+        return $value;
+    }
     
     /**
      * List services
@@ -154,7 +161,7 @@ class Zoho_Flow_Bookit extends Zoho_Flow_Service{
                 ), 'ARRAY_A'
                     );
             if( !empty( $results ) ){
-                $results[0]['notes'] = maybe_unserialize( $results[0]['notes'] );
+                $results[0]['notes'] = $this->safe_maybe_unserialize( $results[0]['notes'] );
                 $service = $this->is_valid_service( $results[0]['service_id'] );
                 if( $service ){
                     $results[0]['service'] = $service;

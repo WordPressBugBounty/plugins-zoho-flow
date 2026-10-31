@@ -269,7 +269,13 @@ class Zoho_Flow_Advanced_Custom_Fields extends Zoho_Flow_Service
 			$fieldgroups = $this->get_field_groups($request)->data;
 			foreach ($fieldgroups as $fieldgroup){
 					$field_group_id = $fieldgroup->ID;
-					$post_content = unserialize($fieldgroup->post_content);
+                    if ( ! is_string( $fieldgroup->post_content ) || ! is_serialized( $fieldgroup->post_content ) ) {
+                        continue;
+                    }
+                    $post_content = unserialize( trim( $fieldgroup->post_content ), array( 'allowed_classes' => false ) );
+                    if ( ! is_array( $post_content ) || ! isset( $post_content['location'] ) || ! is_array( $post_content['location'] ) ) {
+                        continue;
+                    }
 					$locations = $post_content['location'];
 
 					foreach ($locations as $location){

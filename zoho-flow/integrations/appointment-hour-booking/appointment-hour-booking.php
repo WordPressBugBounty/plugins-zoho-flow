@@ -19,6 +19,13 @@ class Zoho_Flow_Appointment_Hour_Booking extends Zoho_Flow_Service{
         "appointment_booked",
         "appointment_status_updated"
     );
+
+    private function safe_maybe_unserialize( $value ){
+        if ( is_string( $value ) && is_serialized( $value ) ) {
+            return unserialize( trim( $value ), array( 'allowed_classes' => false ) );
+        }
+        return $value;
+    }
     
     /**
      * List calendar forms
@@ -81,7 +88,7 @@ class Zoho_Flow_Appointment_Hour_Booking extends Zoho_Flow_Service{
                 );
         if( !empty( $results ) ){
             $results = $results[0];
-            $results['form_structure'] = json_decode( maybe_unserialize( $results['form_structure'], true ) );
+            $results['form_structure'] = json_decode( $this->safe_maybe_unserialize( $results['form_structure'] ) );
             return rest_ensure_response( $results );
         }
         return new WP_Error( 'rest_bad_request', 'Form does not exist!', array( 'status' => 404 ) );
@@ -185,7 +192,7 @@ class Zoho_Flow_Appointment_Hour_Booking extends Zoho_Flow_Service{
                 );
         if( !empty( $results ) ){
             $results = $results[0];
-            $results['posted_data'] = maybe_unserialize( $results['posted_data'] );
+            $results['posted_data'] = $this->safe_maybe_unserialize( $results['posted_data'] );
             return $results;
         }
         return false;

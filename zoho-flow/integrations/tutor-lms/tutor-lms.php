@@ -203,7 +203,7 @@ class Zoho_Flow_Tutor_LMS extends Zoho_Flow_Service{
                     "question_type" => $question->question_type,
                     "question_mark" => $question->question_mark,
                     "question_order" => $question->question_order,
-                    "question_settings" => unserialize( $question->question_settings )
+                    "question_settings" => $this->safe_unserialize( $question->question_settings )
                 );
             }
             return rest_ensure_response( $questions_return_list );
@@ -367,6 +367,13 @@ class Zoho_Flow_Tutor_LMS extends Zoho_Flow_Service{
      * @param int $enroll_id  Attempt ID.
      * @return mixed  attempt array if the attempt exists | false for others.
      */
+    private function safe_unserialize( $value ){
+        if ( is_string( $value ) && is_serialized( $value ) ) {
+            return unserialize( trim( $value ), array( 'allowed_classes' => false ) );
+        }
+        return $value;
+    }
+
     private function is_valid_attempt( $attempt_id ){
         if( isset( $attempt_id ) ){
             global $wpdb;
@@ -393,7 +400,7 @@ class Zoho_Flow_Tutor_LMS extends Zoho_Flow_Service{
                     "attempt_ended_at" => $results[0]->attempt_ended_at,
                     "is_manually_reviewed" => $results[0]->is_manually_reviewed,
                     "manually_reviewed_at" => $results[0]->manually_reviewed_at,
-                    "attempt_info" => unserialize( $results[0]->attempt_info )
+                    "attempt_info" => $this->safe_unserialize( $results[0]->attempt_info )
                 );
                 return $attempt_details;
             }

@@ -95,11 +95,11 @@ class Zoho_Flow_Profile_Builder extends Zoho_Flow_Service{
             $meta_details = array();
             foreach ( $meta as $meta_key => $meta_value ){
                 if( 1 >= sizeof( $meta_value ) ){
-                    $meta_details[$meta_key] = maybe_unserialize( $meta_value[0] );
+                    $meta_details[$meta_key] = $this->safe_maybe_unserialize( $meta_value[0] );
                 }
                 elseif (1 < sizeof( $meta_value ) ){
                     foreach ($meta_value as $value) {
-                        $meta_details[$meta_key][] = maybe_unserialize( $value );
+                        $meta_details[$meta_key][] = $this->safe_maybe_unserialize( $value );
                     }
                 }
             }
@@ -107,6 +107,13 @@ class Zoho_Flow_Profile_Builder extends Zoho_Flow_Service{
         }
         return $meta;
     
+    }
+
+    private function safe_maybe_unserialize( $value ){
+        if ( is_string( $value ) && is_serialized( $value ) ) {
+            return unserialize( trim( $value ), array( 'allowed_classes' => false ) );
+        }
+        return $value;
     }
     
     /**

@@ -460,13 +460,20 @@ class Zoho_Flow_Ultimate_Member extends Zoho_Flow_Service
         $user_obj->set( $user_id );
         $user = $user_obj->profile;
         unset( $user['user_pass'] );
-        $user['um_member_directory_data'] = isset( $user['um_member_directory_data'] ) ? maybe_unserialize(  $user['um_member_directory_data'] ) : '';
-        $user['submitted'] = isset( $user['submitted'] ) ? maybe_unserialize(  $user['submitted'] ) : '';
-        $user['um_account_secure_fields'] = isset( $user['um_account_secure_fields'] ) ? maybe_unserialize(  $user['um_account_secure_fields'] ) : '';
+                $user['um_member_directory_data'] = isset( $user['um_member_directory_data'] ) ? $this->decode_serialized_value( $user['um_member_directory_data'] ) : '';
+                $user['submitted'] = isset( $user['submitted'] ) ? $this->decode_serialized_value( $user['submitted'] ) : '';
+                $user['um_account_secure_fields'] = isset( $user['um_account_secure_fields'] ) ? $this->decode_serialized_value( $user['um_account_secure_fields'] ) : '';
         return $user;
       }
       return false;
     }
+
+        private function decode_serialized_value( $value ){
+            if ( is_string( $value ) && is_serialized( $value ) ) {
+                return unserialize( trim( $value ), array( 'allowed_classes' => false ) );
+            }
+            return $value;
+        }
 
     /**
      * Get form details

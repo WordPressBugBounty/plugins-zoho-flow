@@ -18,6 +18,13 @@ class Zoho_Flow_ARForms extends Zoho_Flow_Service{
         "form_entry_submitted",
         "pro_form_entry_submitted"
     );
+
+    private function safe_maybe_unserialize( $value ){
+        if ( is_string( $value ) && is_serialized( $value ) ) {
+            return unserialize( trim( $value ), array( 'allowed_classes' => false ) );
+        }
+        return $value;
+    }
     
     /**
      * List forms
@@ -100,8 +107,8 @@ class Zoho_Flow_ARForms extends Zoho_Flow_Service{
                 ), 'ARRAY_A'
                     );
             foreach ( $results as $index => $field ){
-                $results[ $index ]['field_options'] = json_decode( maybe_unserialize( $field['field_options'], true ) );
-                $results[ $index ]['options'] = json_decode( maybe_unserialize( $field['options'], true ) );
+                $results[ $index ]['field_options'] = json_decode( $this->safe_maybe_unserialize( $field['field_options'] ) );
+                $results[ $index ]['options'] = json_decode( $this->safe_maybe_unserialize( $field['options'] ) );
             }
             return rest_ensure_response( $results );
         }
@@ -126,7 +133,7 @@ class Zoho_Flow_ARForms extends Zoho_Flow_Service{
                );
             if( !empty( $results ) ){
                 $entry_details = $results[0];
-                $entry_details[ 'description' ] = maybe_unserialize( $entry_details[ 'description' ] );
+                $entry_details[ 'description' ] = $this->safe_maybe_unserialize( $entry_details[ 'description' ] );
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table read is required and must return live data.
                 $values = $wpdb->get_results(
                     $wpdb->prepare(
@@ -138,7 +145,7 @@ class Zoho_Flow_ARForms extends Zoho_Flow_Service{
                     $entry_details[ 'fields' ][] = array(
                         'id' => $value['id'],
                         'field_id' => $value['field_id'],
-                        'entry_value' => maybe_unserialize( $value['entry_value'], true )
+                        'entry_value' => $this->safe_maybe_unserialize( $value['entry_value'] )
                     );
                 }
                 return $entry_details;

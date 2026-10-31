@@ -24,6 +24,13 @@ class Zoho_Flow_JetEngine extends Zoho_Flow_Service{
         "cpt_entry_added_or_updated",
         "cpt_entry_status_changed"
     );
+
+    private function safe_maybe_unserialize( $value ){
+        if ( is_string( $value ) && is_serialized( $value ) ) {
+            return unserialize( trim( $value ), array( 'allowed_classes' => false ) );
+        }
+        return $value;
+    }
     
     /**
      * List custom content types
@@ -64,8 +71,8 @@ class Zoho_Flow_JetEngine extends Zoho_Flow_Service{
         
         foreach ( $results as $index => $field ){
             
-            $results[ $index ]['labels'] = maybe_unserialize( $field['labels'], true );
-            $results[ $index ]['args'] = maybe_unserialize( $field['args'], true );
+            $results[ $index ]['labels'] = $this->safe_maybe_unserialize( $field['labels'] );
+            $results[ $index ]['args'] = $this->safe_maybe_unserialize( $field['args'] );
             
         }
         
@@ -198,9 +205,9 @@ class Zoho_Flow_JetEngine extends Zoho_Flow_Service{
             
             if( !empty( $result ) ){
                 
-                $result['labels'] = maybe_unserialize( $result['labels'], true );
-                $result['args'] = maybe_unserialize( $result['args'], true );
-                $result['meta_fields'] = maybe_unserialize( $result['meta_fields'], true );
+                $result['labels'] = $this->safe_maybe_unserialize( $result['labels'] );
+                $result['args'] = $this->safe_maybe_unserialize( $result['args'] );
+                $result['meta_fields'] = $this->safe_maybe_unserialize( $result['meta_fields'] );
                 return $result;
                 
             }
@@ -248,8 +255,8 @@ class Zoho_Flow_JetEngine extends Zoho_Flow_Service{
         
         foreach ( $results as $index => $field ){
             
-            $results[ $index ]['labels'] = maybe_unserialize( $field['labels'], true );
-            $results[ $index ]['args'] = maybe_unserialize( $field['args'], true );
+            $results[ $index ]['labels'] = $this->safe_maybe_unserialize( $field['labels'] );
+            $results[ $index ]['args'] = $this->safe_maybe_unserialize( $field['args'] );
             
         }
         
@@ -292,9 +299,9 @@ class Zoho_Flow_JetEngine extends Zoho_Flow_Service{
             
             if( !empty( $result ) ){
                 
-                $result['labels'] = maybe_unserialize( $result['labels'], true );
-                $result['args'] = maybe_unserialize( $result['args'], true );
-                $result['meta_fields'] = maybe_unserialize( $result['meta_fields'], true );
+                $result['labels'] = $this->safe_maybe_unserialize( $result['labels'] );
+                $result['args'] = $this->safe_maybe_unserialize( $result['args'] );
+                $result['meta_fields'] = $this->safe_maybe_unserialize( $result['meta_fields'] );
                 return $result;
                 
             }
@@ -415,15 +422,15 @@ class Zoho_Flow_JetEngine extends Zoho_Flow_Service{
                             $post['meta'][$meta_key] = array();
                             
                             foreach ($meta_value as $value) {
-                                $post['meta'][$meta_key][] = maybe_unserialize( $value );
+                                $post['meta'][$meta_key][] = $this->safe_maybe_unserialize( $value );
                             }
                         }
                         else{
-                            $post['meta'][$meta_key] = maybe_unserialize( $meta_value[0] );
+                            $post['meta'][$meta_key] = $this->safe_maybe_unserialize( $meta_value[0] );
                         }
                     }
                     else{
-                        $post['meta'][$meta_key] = maybe_unserialize( $meta_value );
+                        $post['meta'][$meta_key] = $this->safe_maybe_unserialize( $meta_value );
                     }
                     
                 }

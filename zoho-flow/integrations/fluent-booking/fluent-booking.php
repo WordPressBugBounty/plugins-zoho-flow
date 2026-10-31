@@ -16,6 +16,13 @@ class Zoho_Flow_Fluent_Booking extends Zoho_Flow_Service{
      * @var array Webhook events supported.
      */
     public static $supported_events = array( "booking_created", "booking_rescheduled", "booking_cancelled", "booking_rejected", "booking_completed", "booking_pending", "booking_no_show", "payment_paid" );
+
+    private function safe_maybe_unserialize( $value ){
+        if ( is_string( $value ) && is_serialized( $value ) ) {
+            return unserialize( trim( $value ), array( 'allowed_classes' => false ) );
+        }
+        return $value;
+    }
     
     /**
      * List calendars
@@ -86,7 +93,7 @@ class Zoho_Flow_Fluent_Booking extends Zoho_Flow_Service{
             foreach ( $results as $event ){
                 $event_array = array();
                 foreach ( $event as $key => $value ){
-                    $event_array[ $key ] = maybe_unserialize( $value );
+                    $event_array[ $key ] = $this->safe_maybe_unserialize( $value );
                 }
                 $events_return_list[] = $event_array;
             }
@@ -124,7 +131,7 @@ class Zoho_Flow_Fluent_Booking extends Zoho_Flow_Service{
                 )
                 );
             if( !empty( $results ) ){
-                return rest_ensure_response(  unserialize( $results[0]->value ) );
+                    return rest_ensure_response( $this->safe_maybe_unserialize( $results[0]->value ) );
             }
             return rest_ensure_response( array() );
         }
@@ -211,7 +218,7 @@ class Zoho_Flow_Fluent_Booking extends Zoho_Flow_Service{
             if( !empty( $results ) ){
                 $booking_data_return = array();
                 foreach ( $results[0] as $key => $value ){
-                    $booking_data_return[ $key ] = maybe_unserialize( $value );
+                    $booking_data_return[ $key ] = $this->safe_maybe_unserialize( $value );
                 }
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table read is required and must return live data.
                 $meta_results = $wpdb->get_results(
@@ -223,7 +230,7 @@ class Zoho_Flow_Fluent_Booking extends Zoho_Flow_Service{
                 if( $meta_results ){
                     $meta = array();
                     foreach ( $meta_results as $meta_row ){
-                        $meta[ $meta_row->meta_key ] = maybe_unserialize( $meta_row->value );
+                        $meta[ $meta_row->meta_key ] = $this->safe_maybe_unserialize( $meta_row->value );
                     }
                     $booking_data_return[ 'meta' ] = $meta;
                 }
@@ -253,7 +260,7 @@ class Zoho_Flow_Fluent_Booking extends Zoho_Flow_Service{
             if( !empty( $results ) ){
                 $order_data_return = array();
                 foreach ( $results[0] as $key => $value ){
-                    $order_data_return[ $key ] = maybe_unserialize( $value );
+                    $order_data_return[ $key ] = $this->safe_maybe_unserialize( $value );
                 }
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table read is required and must return live data.
                 $transaction_results = $wpdb->get_results(
@@ -266,7 +273,7 @@ class Zoho_Flow_Fluent_Booking extends Zoho_Flow_Service{
                 if( $transaction_results ){
                     $transaction = array();
                     foreach ( $transaction_results[0] as $key => $value ){
-                        $transaction[ $key ] = maybe_unserialize( $value );
+                        $transaction[ $key ] = $this->safe_maybe_unserialize( $value );
                     }
                     $order_data_return[ 'transaction' ] = $transaction;
                 }

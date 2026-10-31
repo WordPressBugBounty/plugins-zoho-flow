@@ -16,6 +16,13 @@ class Zoho_Flow_BookingPress extends Zoho_Flow_Service{
      * @var array Webhook events supported.
      */
     public static $supported_events = array( "appointment_created", "appointment_updated", "appointment_status_changed", "customer_created", "customer_updated" );
+
+    private function safe_maybe_unserialize( $value ){
+        if ( is_string( $value ) && is_serialized( $value ) ) {
+            return unserialize( trim( $value ), array( 'allowed_classes' => false ) );
+        }
+        return $value;
+    }
     
     /**
      * List categories
@@ -143,7 +150,7 @@ class Zoho_Flow_BookingPress extends Zoho_Flow_Service{
                         );
                     $meta = array();
                     foreach ( $customer_meta as $meta_row_value ){
-                        $meta[ $meta_row_value->bookingpress_customersmeta_key ] = maybe_unserialize( $meta_row_value->bookingpress_customersmeta_value );
+                        $meta[ $meta_row_value->bookingpress_customersmeta_key ] = $this->safe_maybe_unserialize( $meta_row_value->bookingpress_customersmeta_value );
                     }
                     $customer_details[ 'meta' ] = $meta;
                     array_push($customer_details_array, $customer_details);
@@ -288,7 +295,7 @@ class Zoho_Flow_BookingPress extends Zoho_Flow_Service{
                     );
                 $meta = array();
                 foreach ( $customer_meta as $meta_row_value ){
-                    $meta[ $meta_row_value->bookingpress_customersmeta_key ] = maybe_unserialize( $meta_row_value->bookingpress_customersmeta_value );
+                    $meta[ $meta_row_value->bookingpress_customersmeta_key ] = $this->safe_maybe_unserialize( $meta_row_value->bookingpress_customersmeta_value );
                 }
                 $customer_details[ 'meta' ] = $meta;
                 return $customer_details;

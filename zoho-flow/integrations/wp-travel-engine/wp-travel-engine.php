@@ -33,7 +33,11 @@ class Zoho_Flow_WP_Travel_Engine extends Zoho_Flow_Service{
         $post_array[$key] = $value;
       }
       foreach ($post_meta as $key => $value) {
-        $post_array[$key] = maybe_unserialize($value[0]);
+        $meta_value = $value[0];
+        if ( is_string( $meta_value ) && is_serialized( $meta_value ) ) {
+          $meta_value = unserialize( trim( $meta_value ), array( 'allowed_classes' => false ) );
+        }
+        $post_array[$key] = $meta_value;
       }
       return $post_array;
     }

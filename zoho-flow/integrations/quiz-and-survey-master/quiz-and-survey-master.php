@@ -105,15 +105,22 @@ class Zoho_Flow_Quiz_And_Survey_Master extends Zoho_Flow_Service{
                     )
                 );
             if( isset( $results[0]->quiz_settings ) && is_string( $results[0]->quiz_settings ) ){
-                $settings = unserialize( $results[0]->quiz_settings );
-                if( isset( $settings['contact_form'] ) && $settings['contact_form'] && is_string( $settings['contact_form'] ) ){
-                    $contact_form = unserialize( $settings['contact_form'] );
+                    $settings = $this->safe_unserialize( $results[0]->quiz_settings );
+                    if( is_array( $settings ) && isset( $settings['contact_form'] ) && $settings['contact_form'] ){
+                        $contact_form = $this->safe_unserialize( $settings['contact_form'] );
                     return rest_ensure_response( $contact_form );
                 }
                 return rest_ensure_response([]);
             }
         }
         return new WP_Error( 'rest_bad_request', "Quiz does not exist!", array( 'status' => 404 ) );
+    }
+
+    private function safe_unserialize( $value ){
+        if ( is_string( $value ) && is_serialized( $value ) ) {
+            return unserialize( trim( $value ), array( 'allowed_classes' => false ) );
+        }
+        return $value;
     }
     
     /**

@@ -24,6 +24,13 @@ class Zoho_Flow_Simply_Schedule_Appointments extends Zoho_Flow_Service{
         "appointment_abandoned",
         "appointment_customer_information_edited"
     );
+
+    private function safe_maybe_unserialize( $value ){
+        if ( is_string( $value ) && is_serialized( $value ) ) {
+            return unserialize( trim( $value ), array( 'allowed_classes' => false ) );
+        }
+        return $value;
+    }
     
     /**
      * List services
@@ -64,12 +71,12 @@ class Zoho_Flow_Simply_Schedule_Appointments extends Zoho_Flow_Service{
             ), 'ARRAY_A'
                 );
         foreach ( $results as $index => $appointment_type ){
-            $results[ $index ]['payments'] = json_decode( maybe_unserialize( $appointment_type['payments'], true ) );
-            $results[ $index ]['staff'] = json_decode( maybe_unserialize( $appointment_type['staff'], true ) );
-            $results[ $index ]['google_calendars_availability'] = json_decode( maybe_unserialize( $appointment_type['google_calendars_availability'], true ) );
-            $results[ $index ]['google_calendar_booking'] = json_decode( maybe_unserialize( $appointment_type['google_calendar_booking'], true ) );
-            $results[ $index ]['web_meetings'] = json_decode( maybe_unserialize( $appointment_type['web_meetings'], true ) );
-            $results[ $index ]['mailchimp'] = json_decode( maybe_unserialize( $appointment_type['mailchimp'], true ) );
+            $results[ $index ]['payments'] = json_decode( $this->safe_maybe_unserialize( $appointment_type['payments'] ) );
+            $results[ $index ]['staff'] = json_decode( $this->safe_maybe_unserialize( $appointment_type['staff'] ) );
+            $results[ $index ]['google_calendars_availability'] = json_decode( $this->safe_maybe_unserialize( $appointment_type['google_calendars_availability'] ) );
+            $results[ $index ]['google_calendar_booking'] = json_decode( $this->safe_maybe_unserialize( $appointment_type['google_calendar_booking'] ) );
+            $results[ $index ]['web_meetings'] = json_decode( $this->safe_maybe_unserialize( $appointment_type['web_meetings'] ) );
+            $results[ $index ]['mailchimp'] = json_decode( $this->safe_maybe_unserialize( $appointment_type['mailchimp'] ) );
             unset($results[ $index ]['availability'],
                 $results[ $index ]['customer_information'],
                 $results[ $index ]['custom_customer_information'],
@@ -103,18 +110,18 @@ class Zoho_Flow_Simply_Schedule_Appointments extends Zoho_Flow_Service{
                 );
         if( !empty( $results ) ){
             $results = $results[0];
-            $results['availability'] = json_decode( maybe_unserialize( $results['availability'], true ) );
-            $results['customer_information'] = json_decode( maybe_unserialize( $results['customer_information'], true ) );
-            $results['custom_customer_information'] = json_decode( maybe_unserialize( $results['custom_customer_information'], true ) );
-            $results['notifications'] = json_decode( maybe_unserialize( $results['notifications'], true ) );
-            $results['payments'] = json_decode( maybe_unserialize( $results['payments'], true ) );
-            $results['staff'] = json_decode( maybe_unserialize( $results['staff'], true ) );
-            $results['google_calendars_availability'] = json_decode( maybe_unserialize( $results['google_calendars_availability'], true ) );
-            $results['google_calendar_booking'] = json_decode( maybe_unserialize( $results['google_calendar_booking'], true ) );
-            $results['web_meetings'] = json_decode( maybe_unserialize( $results['web_meetings'], true ) );
-            $results['mailchimp'] = json_decode( maybe_unserialize( $results['mailchimp'], true ) );
-            $results['resources_settings'] = json_decode( maybe_unserialize( $results['resources_settings'], true ) );
-            $results['booking_flow_settings'] = json_decode( maybe_unserialize( $results['booking_flow_settings'], true ) );
+            $results['availability'] = json_decode( $this->safe_maybe_unserialize( $results['availability'] ) );
+            $results['customer_information'] = json_decode( $this->safe_maybe_unserialize( $results['customer_information'] ) );
+            $results['custom_customer_information'] = json_decode( $this->safe_maybe_unserialize( $results['custom_customer_information'] ) );
+            $results['notifications'] = json_decode( $this->safe_maybe_unserialize( $results['notifications'] ) );
+            $results['payments'] = json_decode( $this->safe_maybe_unserialize( $results['payments'] ) );
+            $results['staff'] = json_decode( $this->safe_maybe_unserialize( $results['staff'] ) );
+            $results['google_calendars_availability'] = json_decode( $this->safe_maybe_unserialize( $results['google_calendars_availability'] ) );
+            $results['google_calendar_booking'] = json_decode( $this->safe_maybe_unserialize( $results['google_calendar_booking'] ) );
+            $results['web_meetings'] = json_decode( $this->safe_maybe_unserialize( $results['web_meetings'] ) );
+            $results['mailchimp'] = json_decode( $this->safe_maybe_unserialize( $results['mailchimp'] ) );
+            $results['resources_settings'] = json_decode( $this->safe_maybe_unserialize( $results['resources_settings'] ) );
+            $results['booking_flow_settings'] = json_decode( $this->safe_maybe_unserialize( $results['booking_flow_settings'] ) );
             return rest_ensure_response( $results );
         }
         return new WP_Error( 'rest_bad_request', 'Appointment type does not exist!', array( 'status' => 404 ) );

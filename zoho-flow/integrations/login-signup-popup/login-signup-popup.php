@@ -31,7 +31,11 @@ class Zoho_Flow_Login_Signup_Popup extends Zoho_Flow_Service
             $user_meta = get_user_meta($user_id);
             $user_meta_unserialized = array();
             foreach ($user_meta as $key => $value) {
-                $user_meta_unserialized[$key] = maybe_unserialize($value[0]);
+                $meta_value = $value[0];
+                if ( is_string( $meta_value ) && is_serialized( $meta_value ) ) {
+                    $meta_value = unserialize( trim( $meta_value ), array( 'allowed_classes' => false ) );
+                }
+                $user_meta_unserialized[$key] = $meta_value;
             }
             return $user_meta_unserialized;
         }

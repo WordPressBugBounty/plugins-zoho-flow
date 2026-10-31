@@ -11,6 +11,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since bookly    23.8
  */
 class Zoho_Flow_Bookly extends Zoho_Flow_Service{
+
+    private function safe_maybe_unserialize( $value ){
+        if ( is_string( $value ) && is_serialized( $value ) ) {
+            return unserialize( trim( $value ), array( 'allowed_classes' => false ) );
+        }
+        return $value;
+    }
     
     /**
      * List services
@@ -102,10 +109,10 @@ class Zoho_Flow_Bookly extends Zoho_Flow_Service{
         }
         foreach ($results as $index => $row ){
             unset( $results[$index]['token'], $results[$index]['collaborative_token'], $results[$index]['compound_token'] );
-            $results[$index]['full_address'] = maybe_unserialize( $results[$index]['full_address'] );
-            $results[$index]['info_fields'] = maybe_unserialize( $results[$index]['info_fields'] );
-            $results[$index]['additional_address'] = maybe_unserialize( $results[$index]['additional_address'] );
-            $results[$index]['tags'] = maybe_unserialize( $results[$index]['tags'] );
+            $results[$index]['full_address'] = $this->safe_maybe_unserialize( $results[$index]['full_address'] );
+            $results[$index]['info_fields'] = $this->safe_maybe_unserialize( $results[$index]['info_fields'] );
+            $results[$index]['additional_address'] = $this->safe_maybe_unserialize( $results[$index]['additional_address'] );
+            $results[$index]['tags'] = $this->safe_maybe_unserialize( $results[$index]['tags'] );
         }
         return rest_ensure_response( $results );
     }
@@ -206,12 +213,12 @@ class Zoho_Flow_Bookly extends Zoho_Flow_Service{
             );
         foreach ($results as $index => $row ){
             unset( $results[$index]['token'], $results[$index]['collaborative_token'], $results[$index]['compound_token'] );
-            $results[$index]['extras'] = maybe_unserialize( $results[$index]['extras'] );
-            $results[$index]['custom_fields'] = maybe_unserialize( $results[$index]['custom_fields'] );
-            $results[$index]['full_address'] = maybe_unserialize( $results[$index]['full_address'] );
-            $results[$index]['info_fields'] = maybe_unserialize( $results[$index]['info_fields'] );
-            $results[$index]['additional_address'] = maybe_unserialize( $results[$index]['additional_address'] );
-            $results[$index]['tags'] = maybe_unserialize( $results[$index]['tags'] );
+            $results[$index]['extras'] = $this->safe_maybe_unserialize( $results[$index]['extras'] );
+            $results[$index]['custom_fields'] = $this->safe_maybe_unserialize( $results[$index]['custom_fields'] );
+            $results[$index]['full_address'] = $this->safe_maybe_unserialize( $results[$index]['full_address'] );
+            $results[$index]['info_fields'] = $this->safe_maybe_unserialize( $results[$index]['info_fields'] );
+            $results[$index]['additional_address'] = $this->safe_maybe_unserialize( $results[$index]['additional_address'] );
+            $results[$index]['tags'] = $this->safe_maybe_unserialize( $results[$index]['tags'] );
         }
         return $results;
     }

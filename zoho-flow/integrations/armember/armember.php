@@ -22,6 +22,13 @@ class Zoho_Flow_ARMember extends Zoho_Flow_Service{
         "transaction_added",
         "subscription_cancelled"
     );
+
+    private function safe_maybe_unserialize( $value ){
+        if ( is_string( $value ) && is_serialized( $value ) ) {
+            return unserialize( trim( $value ), array( 'allowed_classes' => false ) );
+        }
+        return $value;
+    }
     
     /**
      * List all form fields
@@ -600,7 +607,7 @@ class Zoho_Flow_ARMember extends Zoho_Flow_Service{
         $webhooks = $this->get_webhook_posts( $args );
         if( !empty( $webhooks ) ){
             if( isset( $payment_data['arm_extra_vars'] ) ){
-                $payment_data['arm_extra_vars'] = maybe_unserialize( $payment_data['arm_extra_vars'] );
+                $payment_data['arm_extra_vars'] = $this->safe_maybe_unserialize( $payment_data['arm_extra_vars'] );
             }
             $event_data = array(
                 'event' => 'transaction_added',

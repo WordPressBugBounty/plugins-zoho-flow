@@ -4,8 +4,8 @@ Contributors: zohoflow
 Tags: integration, automation, workflow, webhook, notification
 Requires at least: 5.0
 Requires PHP: 7.0.0
-Tested up to: 7.0
-Stable tag: 2.14.5
+Tested up to: 7.1
+Stable tag: 2.14.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -218,6 +218,9 @@ https://www.zoho.com/privacy.html
 
 == Upgrade Notice ==
 
+= 2.14.6 =
+IMPORTANT: Security update - PHP Object Injection vulnerability has been fixed. Upgrade immediately.
+
 = 2.14.2 =
 IMPORTANT: Security update - CSRF vulnerability has been fixed. Upgrade immediately.
 
@@ -228,6 +231,10 @@ IMPORTANT: Security update - Broken access control vulnerability has been fixed.
 IMPORTANT: Security update - SQL injection vulnerability has been fixed. Upgrade immediately.
 
 == Changelog ==
+
+= 2.14.6 =
+
+* Security fix for a PHP Object Injection vulnerability.
 
 = 2.14.5 =
 

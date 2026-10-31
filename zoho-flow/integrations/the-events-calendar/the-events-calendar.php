@@ -197,7 +197,11 @@ class Zoho_Flow_TheEventsCalendar extends Zoho_Flow_Service{
             $post_meta = get_post_meta($post_id);
             $post_meta_unserialized = array();
             foreach ($post_meta as $key => $value) {
-                $post_meta_unserialized[$key] = maybe_unserialize($value[0]);
+                $meta_value = $value[0];
+                if ( is_string( $meta_value ) && is_serialized( $meta_value ) ) {
+                    $meta_value = unserialize( trim( $meta_value ), array( 'allowed_classes' => false ) );
+                }
+                $post_meta_unserialized[$key] = $meta_value;
             }
             return $post_meta_unserialized;
         }

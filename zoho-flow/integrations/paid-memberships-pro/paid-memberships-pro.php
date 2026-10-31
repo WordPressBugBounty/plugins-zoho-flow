@@ -156,7 +156,11 @@ class Zoho_Flow_Paid_Memberships_Pro extends Zoho_Flow_Service{
 			foreach ($group_array as $field_obj) {
 				$field_id = $field_obj->id;
 				if(array_key_exists($field_id,$user_meta_data)){
-					$member_details[$field_id] = maybe_unserialize($user_meta_data[$field_id][0]);
+					$meta_value = $user_meta_data[$field_id][0];
+					if ( is_string( $meta_value ) && is_serialized( $meta_value ) ) {
+						$meta_value = unserialize( trim( $meta_value ), array( 'allowed_classes' => false ) );
+					}
+					$member_details[$field_id] = $meta_value;
 				}
 			}
 		}

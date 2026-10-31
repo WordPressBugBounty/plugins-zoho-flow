@@ -29,7 +29,11 @@ class Zoho_Flow_Akismet extends Zoho_Flow_Service{
       $comment_meta = get_comment_meta($comment_id);
       $comment_meta_unserialized = array();
       foreach ($comment_meta as $key => $value) {
-        $comment_meta_unserialized[$key] = maybe_unserialize($value[0]);
+        $meta_value = $value[0];
+        if ( is_string( $meta_value ) && is_serialized( $meta_value ) ) {
+          $meta_value = unserialize( trim( $meta_value ), array( 'allowed_classes' => false ) );
+        }
+        $comment_meta_unserialized[$key] = $meta_value;
       }
       $comment_data->meta = $comment_meta_unserialized;
       return $comment_data;
