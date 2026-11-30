@@ -83,7 +83,7 @@ class Zoho_Flow_Profile_Builder extends Zoho_Flow_Service{
     }
     
     /**
-     * Get user's meta details.
+     * Get user's meta details for fields configured in Profile Builder.
      * 
      * @param int $user_id      ID of the user
      * 
@@ -92,6 +92,14 @@ class Zoho_Flow_Profile_Builder extends Zoho_Flow_Service{
     private function get_user_meta_details( $user_id ){
         $meta = get_user_meta( $user_id );
         if( $meta ){
+            $fields = get_option( 'wppb_manage_fields', array() );
+            $field_meta_keys = array();
+            foreach ( $fields as $field ){
+                if( isset( $field['meta-name'] ) && '' !== $field['meta-name'] ){
+                    $field_meta_keys[$field['meta-name']] = true;
+                }
+            }
+            $meta = array_intersect_key( $meta, $field_meta_keys );
             $meta_details = array();
             foreach ( $meta as $meta_key => $meta_value ){
                 if( 1 >= sizeof( $meta_value ) ){

@@ -428,17 +428,35 @@ class Zoho_Flow_WordPress_org extends Zoho_Flow_Service
 
 	    );
 	    if(!empty($request['ID'])){
-	    	$postarr['ID'] = $request['ID'];
-	    }
-			if(empty($request['post_author'])){
-				$postarr['post_author'] = get_current_user_id();
+	    	if(!$this->is_valid_post($request['ID'])){
+			return new WP_Error( 'rest_bad_request', 'Invalid post', array( 'status' => 404 ) );
 			}
-	    if(empty($request['post_type'])){
-	    	$postarr['post_type'] = $request['post_type'];
-	    }
-	    else{
-	    	$postarr['post_type'] = 'post';
-	    }
+			else{
+				$post_type = get_post( $request['ID'] )->post_type;
+				$post_type_permission = $this->check_post_type_permissions($post_type);
+				if(!$post_type_permission || !$post_type_permission['update']){
+					return new WP_Error( 'rest_bad_request', 'Updating posts of this post type is not allowed.', array( 'status' => 400 ) );
+				}
+			}
+			$postarr['ID'] = $request['ID'];
+		}
+		else{
+			if(!empty($request['post_type'])){
+				$postarr['post_type'] = $request['post_type'];
+				$post_type = $request['post_type'];
+			}
+			else{
+				$postarr['post_type'] = 'post';
+				$post_type = 'post';
+			}
+			$post_type_permission = $this->check_post_type_permissions($post_type);
+			if(!$post_type_permission || !$post_type_permission['create']){
+				return new WP_Error( 'rest_bad_request', 'Creating posts of this post type is not allowed.', array( 'status' => 400 ) );
+			}
+		}
+		if(empty($request['post_author'])){
+			$postarr['post_author'] = get_current_user_id();
+		}
 	    if(!empty($request['post_password'])){
 	    	$postarr['post_password'] = $request['post_password'];
 	    }
@@ -462,15 +480,20 @@ class Zoho_Flow_WordPress_org extends Zoho_Flow_Service
 					return new WP_Error( 'rest_bad_request', 'You have no permission to create posts for other users.', array( 'status' => 400 ) );
 				}
 			}
-			if((!empty($request['post_status'])) && ($request['post_status'] == 'publish')){
+			if((!empty($request['post_status'])) && ($request['post_status'] == 'publish' || $request['post_status'] == 'future')){
 				if(!current_user_can('publish_posts')){
 					return new WP_Error( 'rest_bad_request', 'You have no permission to publish posts.', array( 'status' => 400 ) );
 				}
 			}
 
-			kses_remove_filters();
+			$unfiltered_html = current_user_can( 'unfiltered_html' );
+			if ( $unfiltered_html ) {
+				kses_remove_filters();
+			}
 			$post_id = wp_insert_post( $postarr, true);
-			kses_init_filters();
+			if ( $unfiltered_html ) {
+				kses_init_filters();
+			}
 
 	    if(is_wp_error($post_id)){
                 //the post is valid
@@ -1325,8 +1348,30 @@ class Zoho_Flow_WordPress_org extends Zoho_Flow_Service
 		return false;
 	}
 
+	private function check_post_type_permissions( $post_type ) {
+
+		$post_type_object = get_post_type_object( $post_type );
+		if ( ! $post_type_object ) {
+			return false;
+		}
+
+		$cap = $post_type_object->cap;
+
+		return array(
+			'read'   => current_user_can( $cap->read ),
+			'create' => current_user_can( $cap->create_posts ),
+			'update' => current_user_can( $cap->edit_posts ),
+		);
+	}
+
+	/**
+	* Post types should be ignored
+	* @since 2.5.0
+	*/
+	public static $ignore_post_types = array( "zoho_flow_api_keys", "zoho_flow_webhooks" );
+
 	private function is_valid_postype_post($post_id,$post_type){
-		if((!empty($post_id)) && (!empty($post_type)) && (is_numeric($post_id))){
+		if((!empty($post_id)) && (!empty($post_type) && (!in_array($post_type, self::$ignore_post_types))) && (is_numeric($post_id))){
 			$post_details = get_post($post_id);
 			if($post_details->post_type == $post_type){
 				return true;
@@ -1343,6 +1388,17 @@ class Zoho_Flow_WordPress_org extends Zoho_Flow_Service
 			}
 		}
 		return false;
+	}
+	//Returns true if the user is an admin in single site case or super admin in multisite case, false otherwise
+	private function is_user_admin_or_super_admin( $user_id ){
+		$user = get_user_by( 'ID', $user_id );
+		if ( ! $user ) {
+			return false;
+		}
+		if ( is_multisite() ) {
+			return is_super_admin( $user->ID );
+		}
+		return in_array( 'administrator', $user->roles, true );
 	}
 
 
@@ -1473,6 +1529,10 @@ class Zoho_Flow_WordPress_org extends Zoho_Flow_Service
 		$meta_obj = $request_obj['meta'];
 		$post_type = $request_obj['post_type'];
 		$post_id = $request['post_id'];
+		$post_type_permission = $this->check_post_type_permissions($post_type);
+		if(!$post_type_permission || !$post_type_permission['update']){
+			return new WP_Error( 'rest_bad_request', 'Updating posts of this post type is not allowed.', array( 'status' => 400 ) );
+		}
 		if($this->is_valid_postype_post($post_id, $post_type)){
 			foreach ($meta_obj as $key => $value){
 				if(!empty($value)){
@@ -1481,6 +1541,9 @@ class Zoho_Flow_WordPress_org extends Zoho_Flow_Service
 			}
 		}
 		else{
+			if(in_array($post_type, self::$ignore_post_types)){
+				return new WP_Error( 'rest_bad_request', 'Updating posts of this post type is not allowed.', array( 'status' => 400 ) );
+			}
 			return new WP_Error( 'rest_bad_request', 'Invalid post ID', array( 'status' => 400 ) );
 		}
 		return rest_ensure_response($this->get_post_with_meta($post_id));
@@ -1646,6 +1709,16 @@ class Zoho_Flow_WordPress_org extends Zoho_Flow_Service
 				$request_obj[$key] = $value;
 			}
 		}
+		if(!empty($request['post_type'])){
+			$post_type = $request['post_type'];
+		}
+		else{
+			$post_type = 'post';
+		}
+		$post_type_permission = $this->check_post_type_permissions($post_type);
+		if(!$post_type_permission || !$post_type_permission['create']){
+			return new WP_Error( 'rest_bad_request', 'Creating posts of this post type is not allowed.', array( 'status' => 400 ) );
+		}
 		if((!empty($request['post_author'])) && ($request['post_type'] == 'post') && ($request['post_author'] != get_current_user_id())){
 			if((current_user_can('edit_others_posts'))){
 				if(user_can($request['post_author'], 'edit_posts')){
@@ -1659,14 +1732,19 @@ class Zoho_Flow_WordPress_org extends Zoho_Flow_Service
 				return new WP_Error( 'rest_bad_request', 'You have no permission to create posts for other users.', array( 'status' => 400 ) );
 			}
 		}
-		if((!empty($request['post_status'])) && ($request['post_status'] == 'publish')){
+		if((!empty($request['post_status'])) && ($request['post_status'] == 'publish' || $request['post_status'] == 'future')){
 			if(!current_user_can('publish_posts')){
 				return new WP_Error( 'rest_bad_request', 'You have no permission to publish posts.', array( 'status' => 400 ) );
 			}
 		}
-		kses_remove_filters();
+		$unfiltered_html = current_user_can( 'unfiltered_html' );
+		if ( $unfiltered_html ) {
+			kses_remove_filters();
+		}
 		$post_id = wp_insert_post($request_obj, true, true);
-		kses_init_filters();
+		if ( $unfiltered_html ) {
+			kses_init_filters();
+		}
 		if(is_wp_error($post_id)){
 			return new WP_Error( 'rest_bad_request', $post_id->get_error_messages()[0], array( 'status' => 400 ) );
 		}
@@ -1674,8 +1752,22 @@ class Zoho_Flow_WordPress_org extends Zoho_Flow_Service
 	}
 
 	public function update_post_v_1_1($request){
+		$post_type = $request['post_type'];
 		if(!$this->is_valid_post($request['post_id'])){
 			return new WP_Error( 'rest_bad_request', 'Invalid post', array( 'status' => 404 ) );
+		}
+		else{
+			$post_type = get_post( $request['post_id'] )->post_type;
+			$post_type_permission = $this->check_post_type_permissions($post_type);
+			if(!$post_type_permission || !$post_type_permission['update']){
+				return new WP_Error( 'rest_bad_request', 'Updating posts of this post type is not allowed.', array( 'status' => 400 ) );
+			}
+		}
+		if($request['post_type']){
+			$post_type_permission = $this->check_post_type_permissions($request['post_type']);
+			if(!$post_type_permission || !$post_type_permission['update']){
+				return new WP_Error( 'rest_bad_request', 'Updating posts of this post type is not allowed.', array( 'status' => 400 ) );
+			}
 		}
 		if ( ! current_user_can( 'edit_post', $request['post_id'] ) ) {
 			return new WP_Error( 'rest_bad_request', 'You have no permission to update this post.', array( 'status' => 400 ) );
@@ -1728,14 +1820,19 @@ class Zoho_Flow_WordPress_org extends Zoho_Flow_Service
 				return new WP_Error( 'rest_bad_request', 'You have no permission to update posts for other users.', array( 'status' => 400 ) );
 			}
 		}
-		if((!empty($request['post_status'])) && ($request['post_status'] == 'publish')){
+		if((!empty($request['post_status'])) && ($request['post_status'] == 'publish' || $request['post_status'] == 'future')){
 			if(!current_user_can('publish_posts')){
 				return new WP_Error( 'rest_bad_request', 'You have no permission to publish posts.', array( 'status' => 400 ) );
 			}
 		}
-		kses_remove_filters();
+		$unfiltered_html = current_user_can( 'unfiltered_html' );
+		if ( $unfiltered_html ) {
+			kses_remove_filters();
+		}
 		$post_id = wp_insert_post(array_merge(get_post($request['post_id'],'ARRAY_A'),$request_obj), true, true);
-		kses_init_filters();
+		if ( $unfiltered_html ) {
+			kses_init_filters();
+		}
 		if(is_wp_error($post_id)){
 			return new WP_Error( 'rest_bad_request', $post_id->get_error_messages()[0], array( 'status' => 400 ) );
 		}
@@ -1792,28 +1889,28 @@ class Zoho_Flow_WordPress_org extends Zoho_Flow_Service
 		$subject = ((isset($request['subject'])) && (!empty($request['subject']))) ? $request['subject'] : ' ';
 		$content = ((isset($request['content'])) && (!empty($request['content']))) ? $request['content'] : ' ';
 		$attachments = array();
-		if((isset($request['attachments'])) && (!empty($request['attachments']))){
-			if(is_array($request['attachments'])){
-				foreach ($request['attachments'] as $value) {
-					if(!empty($value)) {
-						if( strstr( $value, '/wp-content/uploads/') !== false ) {
-							array_push($attachments, $value);
-						}
-						else{
-							array_push($attachments, WP_CONTENT_DIR.'/uploads/'.$value);
-						}
-					}
-				}
-			}
-			else{
-					if( strstr( $request['attachments'], '/wp-content/uploads/') !== false ) {
-					array_push($attachments, $request['attachments']);
-				}
-				else{
-					array_push($attachments, WP_CONTENT_DIR.'/uploads/'.$request['attachments']);
-				}
-			}
-		}
+		// if((isset($request['attachments'])) && (!empty($request['attachments']))){
+		// 	if(is_array($request['attachments'])){
+		// 		foreach ($request['attachments'] as $value) {
+		// 			if(!empty($value)) {
+		// 				if( strstr( $value, '/wp-content/uploads/') !== false ) {
+		// 					array_push($attachments, $value);
+		// 				}
+		// 				else{
+		// 					array_push($attachments, WP_CONTENT_DIR.'/uploads/'.$value);
+		// 				}
+		// 			}
+		// 		}
+		// 	}
+		// 	else{
+		// 			if( strstr( $request['attachments'], '/wp-content/uploads/') !== false ) {
+		// 			array_push($attachments, $request['attachments']);
+		// 		}
+		// 		else{
+		// 			array_push($attachments, WP_CONTENT_DIR.'/uploads/'.$request['attachments']);
+		// 		}
+		// 	}
+		// }
 		$headers = array();
 		if((isset($request['from'])) && (!empty($request['from']))){
 			if(filter_var($request['from'], FILTER_VALIDATE_EMAIL)) {
@@ -1908,6 +2005,9 @@ class Zoho_Flow_WordPress_org extends Zoho_Flow_Service
 			}
 			else if(($event == 'post_created') || ($event == 'post_status_changed') || ($event == 'post_created_or_updated') || ($event == 'post_updated')){
 				return new WP_Error( 'rest_bad_request', 'Post type missing', array( 'status' => 400 ) );
+			}
+			if((($event == 'mail_succeeded') || ($event == 'mail_failed') || ($event == 'post_status_changed')) && (!$this->is_user_admin_or_super_admin(get_current_user_id()))){
+				return new WP_Error( 'rest_bad_request', esc_html__( 'Only administrators on single-site WordPress installations or super admins on multisite networks can configure this trigger.', 'zoho-flow' ), array( 'status' => 403 ) );
 			}
 			$post_name = "Wordpress.org ";
 			$post_id = $this->create_webhook_post($post_name, $args);
@@ -2393,8 +2493,10 @@ class Zoho_Flow_WordPress_org extends Zoho_Flow_Service
 				'data' => $mail_data
 			);
 			foreach($webhooks as $webhook){
-				$url = $webhook->url;
-				zoho_flow_execute_webhook($url, $event_data,array());
+				if($this->is_user_admin_or_super_admin($webhook->post_author)){
+					$url = $webhook->url;
+					zoho_flow_execute_webhook($url, $event_data,array());
+				}
 			}
 		}
 	}
@@ -2411,8 +2513,10 @@ class Zoho_Flow_WordPress_org extends Zoho_Flow_Service
 				'data' => $mail_data
 			);
 			foreach($webhooks as $webhook){
-				$url = $webhook->url;
-				zoho_flow_execute_webhook($url, $event_data,array());
+				if($this->is_user_admin_or_super_admin($webhook->post_author)){
+					$url = $webhook->url;
+					zoho_flow_execute_webhook($url, $event_data,array());
+				}
 			}
 		}
 	}

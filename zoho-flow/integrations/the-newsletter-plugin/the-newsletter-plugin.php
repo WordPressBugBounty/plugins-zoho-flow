@@ -172,6 +172,7 @@ class Zoho_Flow_The_Newsletter_Plugin extends Zoho_Flow_Service{
 				unset($subscriber_array[$key]);
 			}
 		}
+    unset($subscriber_array['token']);
 		$subscriber_array["lists"] = $lists_array;
 		return $subscriber_array;
 	}

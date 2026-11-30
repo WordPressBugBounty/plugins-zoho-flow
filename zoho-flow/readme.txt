@@ -5,7 +5,7 @@ Tags: integration, automation, workflow, webhook, notification
 Requires at least: 5.0
 Requires PHP: 7.0.0
 Tested up to: 7.1
-Stable tag: 2.14.6
+Stable tag: 2.14.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -231,6 +231,11 @@ IMPORTANT: Security update - Broken access control vulnerability has been fixed.
 IMPORTANT: Security update - SQL injection vulnerability has been fixed. Upgrade immediately.
 
 == Changelog ==
+
+= 2.14.7 =
+
+* Added runtime plugin permission check for REST API requests.
+* Updated user's REST API capability requirements.
 
 = 2.14.6 =
 

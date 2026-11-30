@@ -234,6 +234,7 @@ class Zoho_Flow_Fluent_Booking extends Zoho_Flow_Service{
                     }
                     $booking_data_return[ 'meta' ] = $meta;
                 }
+                unset( $booking_data_return['hash'] ); // Remove sensitive data if exists.
                 return $booking_data_return;
             }
             

@@ -26,7 +26,10 @@ class Zoho_Flow_API{
             return $zoho_service_validation_result;
         }
         wp_set_current_user($api_key_validation_result);
-    		$capability = (string)$this->api_rule['capability'];
+    	$capability = (string)$this->api_rule['capability'];
+        if ( ! current_user_can( 'activate_plugins' ) ) {
+            return new WP_Error( 'rest_forbidden', esc_html__( 'Access to the Zoho Flow plugin is restricted in your WordPress dashboard. Contact your administrator to enable access.', 'zoho-flow'), array( 'status' => $this->authorization_status_code() ) );
+        }
         if ( ! current_user_can( $capability ) ) {
             return new WP_Error( 'rest_forbidden', esc_html__( 'You are not allowed to perform the operation.', 'zoho-flow'), array( 'status' => $this->authorization_status_code() ) );
         }
