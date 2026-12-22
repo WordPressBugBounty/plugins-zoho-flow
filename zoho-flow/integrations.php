@@ -140,7 +140,7 @@ $zoho_flow_services_config = array (
                 'type' => 'update',
                 'path' => '/users/(?\'user_id\'[\\d]+)',
                 'method' => 'update_user',
-                'capability' => 'edit_others_posts',
+                'capability' => 'edit_users',
             ),
             array(
                 'type' => 'create',
@@ -180,13 +180,13 @@ $zoho_flow_services_config = array (
             ),
             array(
                 'type' => 'list',
-                'path' => '/getuser/(?P<user_id>\d+)',
+                'path' => '/getuser/(?P<user_id>\d+)', //Deprecated 
                 'method' => 'get_user_by',
                 'capability' => 'list_users',
             ),
             array(
                 'type' => 'list',
-                'path' => '/getuser/(?P<login>\S+)',
+                'path' => '/getuser/(?P<login>\S+)', //Deprecated 
                 'method' => 'get_user_by',
                 'capability' => 'list_users',
             ),

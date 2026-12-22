@@ -226,6 +226,10 @@ class Zoho_Flow_WordPress_org extends Zoho_Flow_Service
 	    if(empty($user)){
 	        return rest_ensure_response($user);
 	    }
+	    if ( is_multisite() && ( ! is_user_member_of_blog( $user->ID ) || ( is_super_admin( $user->ID ) && ! is_super_admin() ) ) ) {
+	        return new WP_Error( 'rest_forbidden', esc_html__( 'Sorry, you are not allowed to view this user.', 'zoho-flow' ), array( 'status' => 403 ) );
+	    }
+	    unset( $user->data->user_pass, $user->data->user_activation_key );
 	    if(empty($user->roles)){
 	        $user->roles = null;
 	        $user->caps = null;
@@ -255,6 +259,10 @@ class Zoho_Flow_WordPress_org extends Zoho_Flow_Service
 	    if(empty($user)){
 	        return rest_ensure_response($user);
 	    }
+	    if ( is_multisite() && ( ! is_user_member_of_blog( $user->ID ) || ( is_super_admin( $user->ID ) && ! is_super_admin() ) ) ) {
+	        return new WP_Error( 'rest_forbidden', esc_html__( 'Sorry, you are not allowed to view this user.', 'zoho-flow' ), array( 'status' => 403 ) );
+	    }
+	    unset( $user->data->user_pass, $user->data->user_activation_key );
 	    if(empty($user->roles)){
 	        $user->roles = null;
 	        $user->caps = null;
@@ -588,6 +596,12 @@ class Zoho_Flow_WordPress_org extends Zoho_Flow_Service
 	}
 
 	public function update_user($request){
+		if ( ! current_user_can( 'edit_user', $request['user_id'] ) ) {
+			return new WP_Error( 'rest_forbidden', esc_html__( 'Sorry, you are not allowed to edit this user.', 'zoho-flow' ), array( 'status' => 403 ) );
+		}
+		if ( isset( $request['role'] ) && ! empty( $request['role'] ) && ! current_user_can( 'promote_user', $request['user_id'] ) ) {
+			return new WP_Error( 'rest_forbidden', esc_html__( 'Sorry, you are not allowed to edit roles of this user.', 'zoho-flow' ), array( 'status' => 403 ) );
+		}
 		if($request->get_header('api-version') == '1.1'){
 			$user_data = $this->update_user_v_1_1($request);
 			if(is_wp_error($user_data)){
@@ -1089,6 +1103,7 @@ class Zoho_Flow_WordPress_org extends Zoho_Flow_Service
 	}
 
 	private function update_meta_values($request, $user_id, $userdata) {
+
 	    $dataarr = array();
 	    foreach ($request->get_params() as $key => $value){
 	        update_user_meta($user_id, $key, $request[$key]);
@@ -1137,6 +1152,9 @@ class Zoho_Flow_WordPress_org extends Zoho_Flow_Service
 	    $usermeta = array();
 	    $metadata = array();
 	    foreach ($meta as $key => $value){
+	        if ( in_array( $key, array( 'session_tokens', 'user_pass', 'user_activation_key' ), true ) ) {
+	            continue;
+	        }
 	        $data = array(
 	            'meta_key' => $key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Response payload key name, not a SQL meta query.
 	        );
@@ -1574,6 +1592,9 @@ class Zoho_Flow_WordPress_org extends Zoho_Flow_Service
 		$request_obj = $request->get_json_params();
 		$meta_obj = $request_obj['meta'];
 		$user_id = $request['user_id'];
+		if ( ! current_user_can( 'edit_user', $request['user_id'] ) ) {
+			return new WP_Error( 'rest_forbidden', esc_html__( 'Sorry, you are not allowed to edit this user.', 'zoho-flow' ), array( 'status' => 403 ) );
+		}
 		if($this->is_valid_user($user_id)){
 			foreach ($meta_obj as $key => $value){
 				if(!empty($value)){
@@ -1631,6 +1652,12 @@ class Zoho_Flow_WordPress_org extends Zoho_Flow_Service
 
 	//To update user
 	public function update_user_v_1_1($request){
+		if ( ! current_user_can( 'edit_user', $request['user_id'] ) ) {
+			return new WP_Error( 'rest_forbidden', esc_html__( 'Sorry, you are not allowed to edit this user.', 'zoho-flow' ), array( 'status' => 403 ) );
+		}
+		if ( isset( $request['role'] ) && ! empty( $request['role'] ) && ! current_user_can( 'promote_user', $request['user_id'] ) ) {
+			return new WP_Error( 'rest_forbidden', esc_html__( 'Sorry, you are not allowed to edit roles of this user.', 'zoho-flow' ), array( 'status' => 403 ) );
+		}
 		$supported_fields = array(
 			"user_pass",
 			"user_login",
